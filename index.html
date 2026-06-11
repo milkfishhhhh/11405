@@ -1,0 +1,1633 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>愛子 ─ 地雷系戀愛譚</title>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@400;600;800&family=Zen+Maru+Gothic:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#080508;--bg2:#100a0f;--surface:#170c14;--surface2:#200f1e;--surface3:#2a1228;
+  --border:#3e1a34;--border2:#5e2848;
+  --accent:#e05898;--accent2:#b83c78;--accent3:#f8b8d4;--accent4:#ff80b8;
+  --white:#fff0f6;--text:#f4e4ee;--text2:#d0a0bc;--text3:#966078;--text4:#5e3850;
+  --danger:#ff2255;--danger2:#a00830;--safe:#70d8a0;--warn:#f4c030;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background-color:var(--bg);
+  background-image:
+    radial-gradient(ellipse 90% 50% at 50% -5%,rgba(224,88,152,.1) 0%,transparent 65%),
+    url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%233e1a34' fill-opacity='0.2'%3E%3Cellipse cx='40' cy='8' rx='3' ry='6'/%3E%3Cellipse cx='8' cy='40' rx='6' ry='3'/%3E%3Cellipse cx='72' cy='40' rx='6' ry='3'/%3E%3Cellipse cx='40' cy='72' rx='3' ry='6'/%3E%3Ccircle cx='40' cy='40' r='2.5'/%3E%3Ccircle cx='20' cy='20' r='1.5'/%3E%3Ccircle cx='60' cy='20' r='1.5'/%3E%3Ccircle cx='20' cy='60' r='1.5'/%3E%3Ccircle cx='60' cy='60' r='1.5'/%3E%3C/g%3E%3C/svg%3E");
+  color:var(--text);font-family:'Zen Maru Gothic',serif;min-height:100vh;overflow-x:hidden;
+}
+body::after{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.025'/%3E%3C/svg%3E");pointer-events:none;z-index:9999}
+
+/* petals */
+#petals{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.petal{position:absolute;top:-30px;opacity:0;animation:pf linear infinite;filter:drop-shadow(0 0 3px rgba(224,88,152,.5))}
+@keyframes pf{0%{transform:translateY(0) rotate(0deg) translateX(0);opacity:.6}50%{transform:translateY(45vh) rotate(180deg) translateX(18px);opacity:.35}100%{transform:translateY(108vh) rotate(360deg) translateX(-8px);opacity:0}}
+
+/* layout */
+#app{max-width:780px;margin:0 auto;padding:0 16px 80px;position:relative;z-index:2}
+
+/* lace strip */
+.lace{width:100%;height:14px;opacity:.35;margin:0;
+  background:url("data:image/svg+xml,%3Csvg width='40' height='14' viewBox='0 0 40 14' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 7 Q5 0 10 7 Q15 14 20 7 Q25 0 30 7 Q35 14 40 7' stroke='%23e05898' stroke-width='1.2' fill='none'/%3E%3C/svg%3E") repeat-x center}
+
+/* header */
+.gh{text-align:center;padding:34px 0 22px;border-bottom:1px solid var(--border);margin-bottom:22px;position:relative}
+.gh::before,.gh::after{content:'✦ ✿ ✦';display:block;font-size:.6rem;letter-spacing:.6em;color:var(--text4);padding:4px 0}
+.gh h1{font-family:'Shippori Mincho B1',serif;font-size:clamp(1.8rem,5vw,3rem);color:var(--accent3);letter-spacing:.2em;text-shadow:0 0 40px rgba(224,88,152,.55),0 0 80px rgba(224,88,152,.2)}
+.gh .sub{font-size:.65rem;color:var(--text4);letter-spacing:.4em;margin-top:4px}
+
+/* status bar */
+#sb{display:none;gap:10px;flex-wrap:wrap;margin-bottom:18px;padding:10px 14px;background:var(--surface);border:1px solid var(--border);position:relative;clip-path:polygon(0 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%)}
+#sb::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent)}
+.st{display:flex;align-items:center;gap:5px;font-size:.73rem}
+.stl{color:var(--text4);letter-spacing:.08em}
+.stv{color:var(--accent3);font-weight:600;font-family:'Shippori Mincho B1',serif}
+.sth{color:var(--accent);font-size:.88rem;letter-spacing:.1em}
+.mw{flex:1;min-width:108px}
+.ml{font-size:.66rem;color:var(--text4);margin-bottom:3px;letter-spacing:.06em}
+.mb{height:4px;background:var(--surface3);position:relative;overflow:hidden}
+.mf{height:100%;transition:width .7s cubic-bezier(.4,0,.2,1);background:linear-gradient(90deg,var(--accent2),var(--accent),var(--accent4));box-shadow:0 0 6px rgba(224,88,152,.4)}
+.mf.dan{background:linear-gradient(90deg,var(--danger2),var(--danger))}
+.mf.war{background:linear-gradient(90deg,#b07000,var(--warn))}
+
+/* scene card */
+.sc{background:var(--surface);border:1px solid var(--border);padding:26px 28px 22px;margin-bottom:16px;position:relative;overflow:hidden}
+.sc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--accent2),var(--accent),var(--accent2),transparent)}
+.sc::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--border2),transparent)}
+.cdeco{position:absolute;font-size:.75rem;color:var(--text4);opacity:.45;line-height:1}
+.cdeco.tl{top:6px;left:8px}.cdeco.tr{top:6px;right:8px}.cdeco.bl{bottom:6px;left:8px}.cdeco.br{bottom:6px;right:8px}
+.sh{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
+.af{flex-shrink:0;width:76px;height:76px;border:2px solid var(--accent);background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:2rem;position:relative;box-shadow:0 0 18px rgba(224,88,152,.22),inset 0 0 16px rgba(0,0,0,.25)}
+.af::before{content:'';position:absolute;top:-3px;left:-3px;right:-3px;bottom:-3px;border:1px solid var(--border2);pointer-events:none}
+.sm{flex:1}
+.sday{font-size:.62rem;letter-spacing:.3em;color:var(--text4);margin-bottom:4px;font-family:'Shippori Mincho B1',serif}
+.sloc{display:inline-block;font-size:.65rem;color:var(--accent2);border:1px solid var(--accent2);padding:2px 9px;margin-bottom:7px;letter-spacing:.08em;clip-path:polygon(5px 0,100% 0,100% 100%,0 100%,0 5px)}
+.md{display:inline-block;font-size:.62rem;padding:2px 9px;letter-spacing:.12em}
+.md.sw{background:rgba(248,184,212,.1);color:var(--accent3);border:1px solid rgba(248,184,212,.28)}
+.md.dk{background:rgba(255,34,85,.07);color:var(--danger);border:1px solid rgba(255,34,85,.22)}
+.md.nm{background:rgba(150,96,120,.1);color:var(--text2);border:1px solid var(--border)}
+.md.ob{background:rgba(180,0,60,.1);color:#ff7090;border:1px solid rgba(180,0,60,.38)}
+.md.yd{background:rgba(70,0,110,.18);color:#c870f8;border:1px solid rgba(100,0,160,.38)}
+.stxt{font-size:.92rem;line-height:2;color:var(--text);white-space:pre-wrap}
+.stxt .ak{color:var(--accent3);font-weight:500}
+.stxt .pl{color:#88e8a8;font-weight:500}
+.stxt .nr{color:var(--text2);font-style:italic}
+.stxt .mg{display:block;background:var(--surface2);border-left:3px solid var(--accent);padding:7px 13px;margin:9px 0;font-size:.84rem;color:var(--text2)}
+.stxt .mg.dm{border-left-color:#8030b0;color:#c070f0;background:rgba(70,0,110,.1)}
+.stxt .mg.dd{border-left-color:var(--danger);color:#ff90a8;background:rgba(255,34,85,.07)}
+.stxt .mg.sy{border-left-color:var(--text4);color:var(--text4);font-size:.74rem}
+
+/* notifs */
+.nf{background:var(--surface2);border:1px solid var(--border);padding:11px 13px;margin:11px 0;display:flex;align-items:flex-start;gap:10px;font-size:.82rem;animation:sli .4s ease;position:relative}
+.nf::before{content:'';position:absolute;top:0;left:0;bottom:0;width:3px}
+.nf.ln::before{background:#00b900}.nf.sn::before{background:linear-gradient(180deg,#f09,#c013af,#833ab4)}.nf.sm::before{background:var(--accent2)}.nf.sys::before{background:var(--text4)}.nf.dd::before{background:var(--danger)}
+@keyframes sli{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+.ni{font-size:1.15rem;flex-shrink:0;margin-top:1px}.na{font-size:.62rem;color:var(--text4);letter-spacing:.1em;margin-bottom:3px}.nb{color:var(--text2);line-height:1.6}
+
+/* choices */
+.ch{display:flex;flex-direction:column;gap:9px;margin-top:4px}
+.cb{background:var(--surface2);border:1px solid var(--border);padding:12px 42px 12px 16px;color:var(--text);font-family:inherit;font-size:.87rem;text-align:left;cursor:pointer;transition:all .2s;position:relative;overflow:hidden;clip-path:polygon(0 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%)}
+.cb::after{content:'❖';position:absolute;right:13px;top:50%;transform:translateY(-50%);color:var(--text4);font-size:.76rem;transition:all .2s}
+.cb::before{content:'';position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,rgba(224,88,152,.14),transparent);transition:width .3s}
+.cb:hover::before{width:100%}
+.cb:hover{border-color:var(--accent);color:var(--accent3);transform:translateX(4px)}
+.cb:hover::after{color:var(--accent);right:9px}
+.cb.ri{border-color:rgba(255,34,85,.28)}.cb.ri:hover{border-color:var(--danger);color:#ff90a8}
+.cb.sf{border-color:rgba(112,216,160,.22)}.cb.sf:hover{border-color:var(--safe);color:var(--safe)}
+
+/* chapter banner */
+.chb{text-align:center;padding:18px;margin:26px 0 18px;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.chb::before,.chb::after{content:'── ✿ ──';display:block;font-size:.66rem;color:var(--text4);letter-spacing:.3em}
+.chb span{font-size:.62rem;letter-spacing:.5em;color:var(--text4);display:block;margin-bottom:5px}
+.chb h3{font-family:'Shippori Mincho B1',serif;font-size:1.25rem;color:var(--accent3)}
+
+/* ending */
+.ec{text-align:center;padding:42px 28px;border:1px solid var(--border);margin-top:18px;position:relative;overflow:hidden}
+.ec::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 45% at 50% 0%,rgba(224,88,152,.07),transparent);pointer-events:none}
+.ec.gd{border-color:rgba(112,216,160,.38);background:rgba(112,216,160,.03)}
+.ec.bd{border-color:rgba(255,34,85,.32);background:rgba(255,34,85,.03)}
+.ec.tr{border-color:rgba(224,88,152,.48);background:rgba(224,88,152,.04)}
+.el{font-size:.62rem;letter-spacing:.5em;color:var(--text4);margin-bottom:12px;display:block}
+.ec h2{font-family:'Shippori Mincho B1',serif;font-size:1.65rem;margin-bottom:18px}
+.ec.gd h2{color:var(--safe)}.ec.bd h2{color:var(--danger)}.ec.tr h2{color:var(--accent3)}
+.etxt{font-size:.89rem;line-height:1.95;color:var(--text2);margin-bottom:24px;text-align:left;white-space:pre-wrap}
+.enote{font-size:.73rem;color:var(--text4);font-style:italic;margin-bottom:22px}
+.rb{background:var(--surface2);border:1px solid var(--accent);color:var(--accent3);font-family:inherit;font-size:.83rem;padding:10px 30px;cursor:pointer;letter-spacing:.2em;transition:all .25s;clip-path:polygon(7px 0,100% 0,100% 100%,0 100%,0 7px)}
+.rb:hover{background:rgba(224,88,152,.1);box-shadow:0 0 18px rgba(224,88,152,.28)}
+
+/* setup */
+#ss{max-width:430px;margin:50px auto;text-align:center}
+.sdeco{font-size:1.4rem;margin-bottom:14px;letter-spacing:.5em;opacity:.55}
+#ss h2{font-family:'Shippori Mincho B1',serif;font-size:1.55rem;color:var(--accent3);margin-bottom:8px;text-shadow:0 0 18px rgba(224,88,152,.38)}
+#ss p{font-size:.8rem;color:var(--text4);margin-bottom:30px;line-height:1.85}
+.sg{margin-bottom:22px;text-align:left}
+.sgl{font-size:.7rem;color:var(--text3);margin-bottom:7px;letter-spacing:.15em;display:block}
+.sgl::before{content:'◆ ';color:var(--accent2)}
+.so{display:flex;gap:11px}
+.gb{flex:1;padding:13px 8px;background:var(--surface);border:1px solid var(--border);cursor:pointer;font-family:inherit;font-size:.88rem;color:var(--text3);transition:all .2s;clip-path:polygon(7px 0,100% 0,100% 100%,0 100%,0 7px)}
+.gb.act{border-color:var(--accent);color:var(--accent3);background:rgba(224,88,152,.07);box-shadow:0 0 12px rgba(224,88,152,.18)}
+.ni2{width:100%;padding:11px 14px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-family:inherit;font-size:.9rem;outline:none;transition:border .2s;clip-path:polygon(5px 0,100% 0,100% 100%,0 100%,0 5px)}
+.ni2:focus{border-color:var(--accent);box-shadow:0 0 10px rgba(224,88,152,.14)}
+.ni2::placeholder{color:var(--text4)}
+.stbtn{width:100%;padding:14px;background:linear-gradient(135deg,var(--accent2),var(--accent),var(--accent4));border:none;color:#fff;font-family:'Shippori Mincho B1',serif;font-size:1rem;font-weight:600;cursor:pointer;letter-spacing:.25em;transition:all .25s;box-shadow:0 4px 22px rgba(224,88,152,.32);clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px)}
+.stbtn:hover{box-shadow:0 6px 30px rgba(224,88,152,.52);transform:translateY(-2px)}
+.stbtn:disabled{opacity:.32;cursor:not-allowed;transform:none;box-shadow:none}
+
+/* title */
+#ts{text-align:center;padding:52px 20px 36px}
+.tl2{width:100%;height:14px;margin-bottom:28px;opacity:.32;background:url("data:image/svg+xml,%3Csvg width='40' height='14' viewBox='0 0 40 14' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 7 Q5 0 10 7 Q15 14 20 7 Q25 0 30 7 Q35 14 40 7' stroke='%23e05898' stroke-width='1.2' fill='none'/%3E%3C/svg%3E") repeat-x center}
+.tey{font-size:.63rem;letter-spacing:.6em;color:var(--text4);margin-bottom:14px}
+.bt{font-family:'Shippori Mincho B1',serif;font-size:clamp(3rem,9vw,5.5rem);color:var(--accent3);text-shadow:0 0 55px rgba(224,88,152,.62),0 0 100px rgba(224,88,152,.22);margin-bottom:5px;line-height:1.1;letter-spacing:.2em}
+.btk{font-size:clamp(.9rem,2.3vw,1.3rem);color:var(--text3);letter-spacing:.5em;margin-bottom:26px}
+.tdiv{width:170px;margin:0 auto 26px;height:1px;background:linear-gradient(90deg,transparent,var(--accent2),var(--accent),var(--accent2),transparent)}
+.tdesc{font-size:.8rem;color:var(--text3);line-height:1.95;margin-bottom:42px;max-width:300px;margin-left:auto;margin-right:auto}
+.bb{padding:14px 52px;background:transparent;border:1px solid var(--accent);color:var(--accent3);font-family:'Shippori Mincho B1',serif;font-size:1rem;cursor:pointer;letter-spacing:.35em;transition:all .35s;clip-path:polygon(11px 0,100% 0,100% 100%,0 100%,0 11px)}
+.bb:hover{background:rgba(224,88,152,.1);box-shadow:0 0 38px rgba(224,88,152,.32),inset 0 0 18px rgba(224,88,152,.07)}
+.twarn{margin-top:22px;font-size:.66rem;color:var(--text4);line-height:1.75}
+
+.fi{animation:fi .5s ease}
+@keyframes fi{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media(max-width:480px){.sc{padding:16px 14px}.af{width:62px;height:62px;font-size:1.7rem}}
+</style>
+</head>
+<body>
+<div id="petals"></div>
+<div id="app">
+  <div class="lace"></div>
+  <div class="gh">
+    <h1>🎀 愛 子</h1>
+    <div class="sub">YANDERE LOVE CHRONICLE ─ 地雷系戀愛譚</div>
+  </div>
+  <div id="sb">
+    <div class="st"><span class="stl">DAY</span><span class="stv" id="sv-day">1</span></div>
+    <div class="st"><span class="stl">好感</span><span class="sth" id="sv-h">♡♡♡♡♡</span></div>
+    <div class="mw"><div class="ml">執著度 <span id="sv-o">0</span>%</div><div class="mb"><div class="mf" id="sm-o" style="width:0%"></div></div></div>
+    <div class="mw"><div class="ml">危險度 <span id="sv-w">0</span>%</div><div class="mb"><div class="mf war" id="sm-w" style="width:0%"></div></div></div>
+  </div>
+  <div id="mc" class="fi"></div>
+</div>
+<script>
+/* ── STATE ── */
+const G={screen:'title',name:'',gender:'',suf:'',day:1,aff:20,obs:10,war:0,flags:{}};
+const $=id=>document.getElementById(id);
+const mc=()=>$('mc');
+const clamp=(v,lo=0,hi=100)=>Math.max(lo,Math.min(hi,v));
+function delta(a=0,o=0,w=0){G.aff=clamp(G.aff+a);G.obs=clamp(G.obs+o);G.war=clamp(G.war+w);bar()}
+function bar(){
+  if(G.screen!=='game'){$('sb').style.display='none';return}
+  $('sb').style.display='flex';
+  $('sv-day').textContent=G.day;
+  const h=Math.round(G.aff/20);
+  $('sv-h').textContent='♥'.repeat(h)+'♡'.repeat(5-h);
+  const oe=$('sm-o');oe.style.width=G.obs+'%';oe.className='mf'+(G.obs>70?' dan':'');
+  $('sm-w').style.width=G.war+'%';
+  $('sv-o').textContent=G.obs;$('sv-w').textContent=G.war;
+}
+function render(html){
+  const el=mc();el.innerHTML=html;
+  el.classList.remove('fi');void el.offsetWidth;el.classList.add('fi');
+  bar();window.scrollTo({top:0,behavior:'smooth'});
+}
+function go(next,a,o,w,flag){
+  delta(a,o,w);if(flag)G.flags[flag]=true;
+  if(typeof next==='string'&&SC[next])SC[next]();
+}
+
+/* helpers */
+const ak=t=>`<span class="ak">${t}</span>`;
+const nr=t=>`<span class="nr">${t}</span>`;
+const mg=(t,c='')=>`<span class="mg ${c}">${t}</span>`;
+const P=()=>G.name;const sf=()=>G.suf;
+
+function scene(o){
+  const mmap={sw:['sw','甜甜模式 ♡'],dk:['dk','陰暗模式'],nm:['nm','普通'],ob:['ob','危險信號 ⚠'],yd:['yd','病嬌全開']};
+  const[mc2,ml]=mmap[o.mood]||mmap.nm;
+  const ns=(o.notifs||[]).map(n=>`<div class="nf ${n.cls}"><div class="ni">${n.icon}</div><div><div class="na">${n.app}</div><div class="nb">${n.txt}</div></div></div>`).join('');
+  const cs=(o.choices||[]).map(c=>`<button class="cb ${c.cls||''}" onclick="go('${c.next}',${c.a||0},${c.o||0},${c.w||0},${c.flag?`'${c.flag}'`:null})">${c.txt}</button>`).join('');
+  render(`<div class="sc"><span class="cdeco tl">✿</span><span class="cdeco tr">✿</span><span class="cdeco bl">✦</span><span class="cdeco br">✦</span>
+  <div class="sh"><div class="af">${o.em||'🎀'}</div><div class="sm"><div class="sday">${o.day?'DAY '+o.day:''}</div>${o.loc?`<div class="sloc">📍 ${o.loc}</div>`:''}<div class="md ${mc2}">${ml}</div></div></div>
+  <div class="stxt">${o.txt}</div>${ns}</div><div class="ch">${cs}</div>`);
+}
+function banner(n,t){return`<div class="chb"><span>CHAPTER ${n}</span><h3>${t}</h3></div>`}
+function ending(tp,ti,tx,nt){
+  render(`<div class="ec ${tp}"><span class="el">── E N D I N G ──</span><h2>${ti}</h2><div class="etxt">${tx}</div>${nt?`<p class="enote">${nt}</p>`:''}<button class="rb" onclick="showTitle()">✦ 重新開始 ✦</button></div>`);
+  $('sb').style.display='none';
+}
+
+/* petals */
+function mkPetals(){
+  const c=$('petals'),sym=['🌸','✿','❀','♡','✦','🎀'];
+  for(let i=0;i<16;i++){const d=document.createElement('div');d.className='petal';d.textContent=sym[i%sym.length];d.style.left=Math.random()*100+'vw';d.style.fontSize=(.5+Math.random()*.65)+'rem';d.style.animationDuration=(10+Math.random()*13)+'s';d.style.animationDelay=(Math.random()*14)+'s';c.appendChild(d);}
+}
+
+/* ── SCREENS ── */
+function showTitle(){
+  G.screen='title';$('sb').style.display='none';
+  render(`<div id="ts"><div class="tl2"></div><div class="tey">✦ 地雷系戀愛譚 ✦</div><div class="bt">愛 子</div><div class="btk">AIKO</div><div class="tdiv"></div><p class="tdesc">表面甜美，內心暗黑。<br>她用微笑包裹著執著，<br>用愛意編織成囚籠。<br>──你還敢走進去嗎？</p><button class="bb" onclick="showSetup()">✦ 開始遊戲 ✦</button><p class="twarn">⚠ 本作品含跟蹤騷擾、偏執行為等主題</p></div>`);
+}
+function showSetup(){
+  G.screen='setup';
+  render(`<div id="ss"><div class="sdeco">🎀 ✿ 🎀</div><h2>遊戲設定</h2><p>在故事開始之前，<br>先告訴她一些關於你的事。</p>
+  <div class="sg"><span class="sgl">你的性別</span><div class="so"><button class="gb" id="gm" onclick="sg('male')">♂ 男生</button><button class="gb" id="gf" onclick="sg('female')">♀ 女生</button></div></div>
+  <div class="sg"><span class="sgl">你的名字</span><input class="ni2" id="ni" type="text" placeholder="輸入姓氏或名字…" maxlength="8" oninput="chk()"></div>
+  <button class="stbtn" id="stb" disabled onclick="startGame()">✦ 進入故事 ✦</button></div>`);
+}
+function sg(g){G.gender=g;G.suf=g==='male'?'くん':'ちゃん';document.querySelectorAll('.gb').forEach(b=>b.classList.remove('act'));$(g==='male'?'gm':'gf').classList.add('act');chk();}
+function chk(){const v=$('ni')?$('ni').value.trim():'';if($('stb'))$('stb').disabled=!(v&&G.gender);}
+function startGame(){G.name=$('ni').value.trim();G.screen='game';G.day=1;G.aff=20;G.obs=10;G.war=0;G.flags={};SC.intro();}
+
+/* ════════════════════════════════════════
+   SCENES
+════════════════════════════════════════ */
+const SC={};
+
+/* ── CH1: 邂逅 ── */
+SC.intro=function(){
+  G.day=1;
+  render(banner(1,'邂逅 ─ 命運の瞬間')+`
+  <div class="sc"><span class="cdeco tl">✿</span><span class="cdeco tr">✿</span><span class="cdeco bl">✦</span><span class="cdeco br">✦</span>
+  <div class="sh"><div class="af">🎀</div><div class="sm"><div class="sday">DAY 1</div><div class="sloc">📍 便利商店外・傍晚六點</div><div class="md nm">普通</div></div></div>
+  <div class="stxt">
+${nr('秋天傍晚，橙色光線把城市染得暖洋洋的。')}
+${nr('你像往常一樣路過那間便利商店，準備買罐咖啡。')}
+${nr('就在你走近入口時──')}
+
+一個穿著淡粉色蓬蓬裙的女孩從台階踩空，整個人向前傾。
+
+${ak('──啊！')}
+
+${nr('反射動作讓你伸手扶住了她的手臂。她的袋子滑落，一盒造型可麗餅在地上滾了兩圈。')}
+${nr('你們四目相交。她的眼睛又大又圓，眼尾有精心描繪的眼線，睫毛纖長。身高比你矮上一截，頭髮被精緻地編成兩條辮子，綁著蕾絲蝴蝶結。')}
+${nr('她愣了三秒，然後露出一個讓人心跳漏拍的笑容。')}
+
+${ak('……謝謝你救了我。你真好。♡')}
+  </div></div>
+  <div class="ch">
+    <button class="cb sf" onclick="go('c1a',5,3,0,null)">撿起她的可麗餅，輕描淡寫說「沒事就好」</button>
+    <button class="cb" onclick="go('c1b',8,5,0,null)">「妳沒受傷吧？」蹲下來幫她撿東西</button>
+    <button class="cb ri" onclick="go('c1c',2,10,5,null)">只是點個頭確認她站穩，轉身要離開</button>
+  </div>`);
+};
+
+SC.c1a=function(){
+  scene({day:1,loc:'便利商店外',mood:'sw',em:'🌸',
+    txt:`你彎腰撿起那盒可麗餅，遞還給她。
+
+${ak('哎……盒子壓扁了一點。不過沒關係啦，謝謝你♡')}
+
+${nr('她抱著可麗餅，睫毛輕輕眨動，視線在你臉上停了整整三秒。')}
+${nr('然後她進了便利商店，步伐輕快，裙子旋轉著。')}
+${nr('你喝完咖啡，回家，以為這只是平凡的一天。')}
+${nr('你不知道，便利商店門口的監視器畫面裡，你的臉已經被她用手機拍了下來。')}`,
+    choices:[{txt:'──隔天，照常上班',next:G.gender==='female'?'d2f':'d2m',a:0,o:3}]});
+};
+
+SC.c1b=function(){
+  if(G.gender==='female'){
+    scene({day:1,loc:'便利商店外',mood:'sw',em:'🌸',
+      txt:`你蹲下來幫她撿東西。
+
+${nr('她也蹲下來，近距離讓你注意到她發梢的甜香。然後她突然歪頭，目光落在你臉上，直直地、毫不迴避。')}
+
+${ak('……你好可愛。')}
+
+${nr('你愣了一下。她繼續說，語氣輕快，好像這是再正常不過的開場白。')}
+
+${ak('我叫愛子。你叫什麼名字♡ 可以告訴我嗎？還有──')}
+
+${nr('她從包包裡拿出手機，畫面已經開到加好友的頁面。')}
+
+${ak('Instagram也可以給我嗎？我想認識你。♡')}`,
+      choices:[
+        {txt:`告訴她名字「我叫${P()}」，並給她Instagram`,next:'c1_fs',a:15,o:12,flag:'sns_given'},
+        {txt:'只告訴她名字，說不常用社交媒體',next:'c1_fn',a:8,o:8},
+        {txt:'「……你很直接耶。」婉轉迴避',next:'c1_fd',a:3,o:10},
+      ]});
+  } else {
+    scene({day:1,loc:'便利商店外',mood:'sw',em:'🌸',
+      txt:`你蹲下來幫她整理，一邊問有沒有受傷。
+
+${ak('沒事沒事！就是嚇了一跳～')}
+
+${nr('她站起來，整理裙子，然後輕輕鞠了個躬。')}
+
+${ak('謝謝你……')}
+
+${nr('她說得很斯文，目光在你臉上停了一下，然後迅速移開，臉頰微微泛紅。')}
+${nr('她轉身走進便利商店，腳步很快，像是在逃什麼。')}
+${nr('你不知道，她進去之後站在飲料區，悄悄拿手機拍了你在外面的背影。')}`,
+      choices:[{txt:'──隔天，照常上班',next:'d2m',a:8,o:7}]});
+  }
+};
+
+SC.c1_fs=function(){
+  scene({day:1,loc:'便利商店外',mood:'sw',em:'🌸',
+    txt:`你給了她帳號。她立刻追蹤，然後在你眼前傳了一個愛心給你的私訊。
+
+${ak(`${P()}${sf()}、${P()}${sf()}♡ 好可愛的名字。`)}
+
+${nr('她把名字念了兩遍，像在品嚐什麼東西。')}
+
+${ak('我們以後要很要好哦♡ 我有預感。')}
+
+${nr('她把可麗餅抱在胸前，笑得彎眉，轉身走進便利商店。')}
+${nr('五分鐘後，你的手機震動了。她已經翻完你所有的舊貼文了。')}`,
+    choices:[{txt:'──隔天，照常上班',next:'d2f',a:5,o:6}]});
+};
+
+SC.c1_fn=function(){
+  scene({day:1,loc:'便利商店外',mood:'nm',em:'🎀',
+    txt:`你告訴她名字，說不太常用社交媒體。
+
+${nr('她維持著笑容，但眼神微微收了一下。')}
+
+${ak(`${P()}${sf()}……好聽。♡`)}
+
+${nr('她把手機收起來，沒有再問。')}
+
+${ak('那就先這樣。我叫愛子。以後再說♡')}
+
+${nr('她轉身走進便利商店。你不知道，進去之後她立刻把你的名字輸進Instagram的搜尋欄裡。')}`,
+    choices:[{txt:'──隔天，照常上班',next:'d2f',a:3,o:8}]});
+};
+
+SC.c1_fd=function(){
+  scene({day:1,loc:'便利商店外',mood:'dk',em:'🎀',
+    txt:`你說了句「沒事就好」，站起來準備走。
+
+${nr('她的笑容沒有消失，但眼神在一秒內變了，甜膩後面有什麼東西落了下去。')}
+
+${ak('……是嗎。')}
+
+${nr('她低頭整理包包，很安靜，然後突然抬起臉，眼睛直直地看著你。')}
+
+${ak('你叫什麼名字？')}
+
+${nr('她問得很突然，像一個命令，不像請求。')}`,
+    choices:[
+      {txt:`「我叫${P()}。」告訴她`,next:'c1_fn',a:5,o:8},
+      {txt:'「不好意思，趕時間。」轉身離去',next:'c1c',a:-3,o:13,w:6},
+    ]});
+};
+
+SC.c1c=function(){
+  scene({day:1,loc:'便利商店外',mood:'dk',em:'🌑',
+    txt:`你只是點頭確認她站穩，轉身走向收銀台。
+
+${nr('身後傳來她撿東西的聲音，然後是一段沉默。')}
+${nr('你結帳出來，街道空蕩蕩的，她已經不見了。')}
+${nr('但走回家的路上，你莫名覺得背後有一道視線。')}
+${nr('你回頭──路燈下空的，只有你的影子。')}
+
+${nr('你繼續走。你不知道，那盞路燈旁的暗處，她站著，看著你的背影消失在轉角。')}`,
+    choices:[{txt:'──隔天，照常上班',next:G.gender==='female'?'d2f':'d2m',a:0,o:14,w:6}]});
+};
+
+/* ── DAY 2 男：愛子肉搜，拘謹出現 ── */
+SC.d2m=function(){
+  G.day=2;
+  scene({day:2,loc:'公司大樓門口・早晨',mood:'nm',em:'🎀',
+    txt:`${nr('第二天早上，你踏出家門。昨天的事已經淡出記憶。')}
+${nr('你走到公司大樓門口……')}
+${nr('然後你愣了一秒。')}
+
+便利商店的女孩站在大樓入口。
+
+她今天換了白底碎花洋裝，低馬尾，粉色緞帶蝴蝶結掛在耳邊。手上拿著一個小紙袋，神情有點緊張。
+
+${nr('你向她走近，她深吸了一口氣，站直了身體。')}
+
+${ak(`……${P()}${sf()}。`)}
+
+${nr('她直接叫出你的名字。你完全沒有給過她你的名字。')}`,
+    choices:[
+      {txt:'「妳是怎麼知道我名字的？」警覺地問',next:'d2m_c',a:-3,o:8,w:12},
+      {txt:'「昨天的女孩？妳怎麼知道我在這裡上班？」',next:'d2m_s',a:0,o:8,w:8},
+      {txt:'沉默，等她解釋',next:'d2m_w',a:3,o:6},
+    ]});
+};
+
+SC.d2m_c=function(){
+  scene({day:2,loc:'公司大樓門口',mood:'sw',em:'🎀',
+    txt:`${nr('她微微咬了一下嘴唇，雙手把紙袋握得更緊。')}
+
+${ak('……查到的。')}
+
+${nr('她說得很輕，視線落在你的領帶上，沒有看你的臉。')}
+
+${ak('你……你的名牌昨天在口袋外面，我看到了一點點。')}
+
+${nr('「一點點」，所以她查出了你的全名和工作地點。')}
+${nr('她大概知道這聽起來很奇怪，說話的時候聲音比昨天小很多，手指捏著紙袋邊緣。')}
+
+${ak('……我只是想謝謝你。如果你不想，我以後不來了。')}
+
+${nr('她終於把視線移到你臉上，眼神小心翼翼的，和昨天的燦爛完全不同。')}`,
+    choices:[
+      {txt:'「……給我吧。」接過紙袋',next:'d2m_acc',a:8,o:6},
+      {txt:'「妳這樣讓我覺得不舒服，要先說一聲。」',next:'d2m_warn',a:-3,o:5,w:5},
+    ]});
+};
+SC.d2m_s=function(){
+  scene({day:2,loc:'公司大樓門口',mood:'sw',em:'🎀',
+    txt:`${nr('她的臉有點紅。')}
+
+${ak('昨天……你的名牌。還有公司招牌……我只是想謝謝你。')}
+
+${nr('她說得斷斷續續，和昨天那個對你笑得燦爛的女孩很不一樣，現在站在那裡有點像在等審判。')}
+
+${ak('……這個，給你的。')}
+
+${nr('她把紙袋往前推了一下，頭低著，不太敢看你的眼睛。')}`,
+    choices:[
+      {txt:'接過紙袋，道謝，進公司',next:'d2m_acc',a:8,o:6},
+      {txt:'「下次來之前先問一聲。」設個界線',next:'d2m_warn',a:0,o:4,w:-3},
+    ]});
+};
+SC.d2m_w=function(){
+  scene({day:2,loc:'公司大樓門口',mood:'sw',em:'🎀',
+    txt:`${nr('沉默讓她更緊張。她深吸一口氣，把紙袋遞過來。')}
+
+${ak('昨天謝謝你……這是謝禮。我叫愛子。')}
+
+${nr('就這樣，短短兩句，然後她低頭整理包包，像說完就要走。她和昨天相比安靜很多，像是刻意收起了什麼。')}`,
+    choices:[
+      {txt:`「我叫${P()}，謝謝妳特地來。」`,next:'d2m_soft',a:12,o:8},
+      {txt:'接過紙袋，沒有多說什麼',next:'d2m_acc',a:5,o:5},
+    ]});
+};
+SC.d2m_soft=function(){
+  scene({day:2,loc:'公司大樓門口',mood:'sw',em:'🌸',
+    txt:`她的手頓了一下。
+
+${nr('然後她抬起頭，嘴角微微上揚，不是昨天那種誇張的笑，而是一個很小、很真實的表情。')}
+
+${ak(`……我知道。${P()}${sf()}。`)}
+
+${nr('她很輕地說出你的名字，加上後綴，然後迅速別開眼睛。')}
+
+${ak('那個……可麗餅是草莓口味。希望你喜歡。')}
+
+${nr('她轉身走了，腳步比來的時候快。你看著那個背影，說不清楚是什麼感覺。')}`,
+    choices:[{txt:'──進入第一週',next:'w1m',a:3,o:4}]});
+};
+SC.d2m_acc=function(){
+  scene({day:2,loc:'公司大樓門口',mood:'nm',em:'🎀',
+    txt:`你接過紙袋。裡面是一盒草莓可麗餅，還有一張小紙條：
+
+${mg('謝謝你昨天救了我。─ 愛子')}
+
+${nr('她看到你接過，微微點頭，說了句「那我走了」，轉身。')}
+${nr('可麗餅確實很好吃。但你注意到，她知道你的名字，知道你在哪裡上班。而你對她一無所知。')}`,
+    choices:[{txt:'──進入第一週',next:'w1m',a:3,o:5}]});
+};
+SC.d2m_warn=function(){
+  scene({day:2,loc:'公司大樓門口',mood:'dk',em:'🌑',
+    txt:`她的眼睛瞬間暗了一下。然後她點點頭，把紙袋放在你面前的矮牆上。
+
+${ak('……好。對不起。')}
+
+${nr('她轉身走了，腳步很快，沒有回頭。紙袋底部有一張小紙條：')}
+
+${mg('「謝謝你。♡」')}
+
+${nr('那個「♡」在這個語境裡，讓你說不清楚是什麼感覺。')}`,
+    choices:[{txt:'──進入第一週',next:'w1m',a:0,o:6,w:3}]});
+};
+
+/* ── DAY 2 女：愛子主動搭話、肢體接觸 ── */
+SC.d2f=function(){
+  G.day=2;
+  scene({day:2,loc:'你家附近・早晨',mood:'sw',em:'🌸',
+    txt:`${nr('第二天早上，你走出家門。')}
+${nr('在你家門口的巷子轉角，有一個熟悉的身影。')}
+
+愛子靠著牆，手上拿著兩杯外帶飲料，臉朝向你家的方向。
+
+看到你的瞬間，她臉上一亮，快步走過來，把其中一杯推向你，理所當然的樣子。
+
+${ak(`${P()}${sf()}！早安♡`)}
+
+${nr('她的手臂輕輕靠上你的，把你往前帶，好像你們是認識多年的老朋友。')}
+
+${ak('我訂了你家附近的飲料，順便來找你一起走。沒關係吧？♡')}`,
+    choices:[
+      {txt:'「……謝謝，但妳怎麼知道我住在這裡？」',next:'d2f_q',a:3,o:9,w:10},
+      {txt:'「沒關係，一起走吧。」接受了',next:'d2f_acc',a:12,o:10},
+      {txt:'後退一步，和她保持距離',next:'d2f_dist',a:-3,o:13,w:5},
+    ]});
+};
+SC.d2f_q=function(){
+  scene({day:2,loc:'巷口',mood:'sw',em:'🌸',
+    txt:`她眨了眨眼，笑得理所當然。
+
+${ak('昨天你告訴我名字嘛，我就查了一下♡')}
+
+${nr('「查了一下。」她說得輕鬆，好像這是再正常不過的事。')}
+${nr('她又靠過來，把你的手臂勾上。')}
+
+${ak('走啦走啦，飲料涼掉了♡')}`,
+    choices:[
+      {txt:'被她拉著走，暫時接受',next:'d2f_acc',a:8,o:9},
+      {txt:'把手臂抽回來：「……妳這樣讓我不舒服。」',next:'d2f_pull',a:-3,o:9,w:5},
+    ]});
+};
+SC.d2f_acc=function(){
+  scene({day:2,loc:'上班路上',mood:'sw',em:'🌸',
+    txt:`${nr('你們並排走著，她偶爾靠過來確認你還在她旁邊。')}
+${nr('她說話的方式很自然，好像你們已經是多年好友，說昨天超商看到新口味可麗餅，說今天的蝴蝶結是新買的。')}
+
+${ak(`${P()}${sf()}，你平常都走這條路上班嗎？`)}
+
+你說是。她點點頭，把這個資訊收進去。
+
+${ak('那我以後也走這條路♡')}
+
+${nr('在你的公司門口，她把飲料杯捏了一下，留下指印。')}
+
+${ak('今天晚上有空嗎？一起去吃可麗餅♡')}`,
+    choices:[
+      {txt:'「今天有事，改天吧。」',next:'d2f_rej',a:-3,o:8},
+      {txt:'「……好，傳訊息給我。」',next:'w1f',a:10,o:10},
+    ]});
+};
+SC.d2f_dist=function(){
+  scene({day:2,loc:'巷口',mood:'dk',em:'🌑',
+    txt:`${nr('你後退了一步。她的手停在空中，然後緩緩放下來。')}
+${nr('她沒有說話，只是把另一杯飲料擺在你旁邊的矮牆上，側過臉，很輕地說：')}
+
+${ak('……那你自己喝吧。♡')}
+
+${nr('她轉身走了。你拿起飲料，是你最喜歡的口味。你不知道她怎麼知道的。')}`,
+    choices:[{txt:'──進入第一週',next:'w1f',a:0,o:12,w:8}]});
+};
+SC.d2f_pull=function(){
+  scene({day:2,loc:'巷口',mood:'dk',em:'🌑',
+    txt:`她的手放開了，臉上的笑容維持著，但眼神變了。
+
+${ak('……不舒服。')}
+
+${nr('她重複了這兩個字，像在確認它的重量。然後她抬頭看著你，聲音很甜，但裡面有什麼冰涼的東西。')}
+
+${ak('對不起♡ 我只是很高興見到你。')}
+
+${nr('她把飲料遞給你。那杯飲料是你昨天在便利商店買的口味。她知道你喜歡什麼。')}`,
+    choices:[{txt:'──進入第一週',next:'w1f',a:2,o:11,w:5}]});
+};
+SC.d2f_rej=function(){
+  scene({day:2,loc:'手機對話',mood:'dk',em:'🌑',
+    txt:`${mg('愛子🎀：……改天是哪天♡','dm')}
+${mg('愛子🎀：${P()}${sf()}你不想見我嗎','dm')}
+${mg('愛子🎀：告訴我是哪天我就不再問了','dm')}
+${mg('愛子🎀：就這樣♡','dm')}`,
+    choices:[
+      {txt:'「……週末，週六。」給一個日期',next:'w1f',a:5,o:10},
+      {txt:'不回訊息',next:'d2f_norely',a:-8,o:16,w:8},
+    ]});
+};
+SC.d2f_norely=function(){
+  scene({day:3,loc:'隔天・你家附近',mood:'ob',em:'🌑',
+    txt:`${nr('你沒有回訊息。')}
+${nr('隔天早上你出門，便利商店旁邊的長椅上坐著一個身影。')}
+${nr('愛子，穿著她的粉色蓬蓬裙，手上拿著可麗餅，臉朝向你家方向。')}
+${nr('你們對上眼，她站起來，笑了。')}
+
+${ak('早安♡ 剛好路過。')}
+
+${nr('她說「剛好路過」，距離你家門口十公尺的地方。')}`,
+    choices:[{txt:'──進入第一週',next:'w1f',a:0,o:16,w:8}]});
+};
+
+/* ════════════════════════════════════════
+   CH2: 第一週
+════════════════════════════════════════ */
+SC.w1m=function(){
+  G.day=6;
+  render(banner(2,'第一週 ─ 她的執著開始顯形')+`<div style="height:8px"></div>`);
+  setTimeout(()=>{
+  scene({day:6,loc:'你的家・深夜',mood:'ob',em:'🌑',
+    txt:`${nr('第一週，她每天早上傳一則訊息，固定有一個心型符號，語氣帶著某種刻意的克制。')}
+
+今天深夜，你坐在書桌前工作，手機震動了。`,
+    notifs:[
+      {cls:'ln',icon:'💬',app:'LINE',txt:`愛子🎀：${P()}${sf()}、今天加班了嗎`},
+      {cls:'ln',icon:'💬',app:'LINE',txt:'愛子🎀：公司燈還亮著'},
+    ],
+    txt:`${nr('你看著這兩則訊息，腦子轉了一秒。')}
+${nr('你現在在家。不在公司。')}
+${nr('她看到的，是你家書房的燈。')}
+${nr('她知道你的家在哪裡，知道你住幾樓。')}`,
+    choices:[
+      {txt:'「妳在哪裡？」直接問她',next:'w1m_where',a:0,o:9,w:12},
+      {txt:'拉上窗簾，傳訊息：「已經回家了。」',next:'w1m_curtain',a:3,o:8,w:5},
+      {txt:'不回，關掉所有燈',next:'w1m_dark',a:-5,o:13,w:8},
+    ]});
+  },100);
+};
+
+SC.w1m_where=function(){
+  scene({day:6,loc:'手機對話',mood:'yd',em:'🌑',
+    txt:`傳過去：「妳在哪裡？」
+
+${mg('愛子🎀：♡','dm')}
+${mg('愛子🎀：附近而已。不要緊張♡','dm')}
+${mg('愛子🎀：只是想知道你回家了沒。','dm')}
+${mg('愛子🎀：這樣不行嗎','dm')}
+
+${nr('你站起來，走到窗邊，往外看。')}
+${nr('街道上有一個身影，站在對面的電線桿旁，手裡拿著手機。')}
+${nr('你們隔著玻璃，對上了眼。她揮了一下手。')}
+
+${mg('愛子🎀：看到你了♡','dd')}`,
+    choices:[
+      {txt:'走下樓去，當面問清楚',next:'w1m_down',a:5,o:10,w:5},
+      {txt:'拉上窗簾，不下去',next:'w1m_curtain',a:-5,o:16,w:5},
+    ]});
+};
+SC.w1m_down=function(){
+  scene({day:6,loc:'公寓門口',mood:'ob',em:'🌸',
+    txt:`你下了樓，推開大門。
+
+她站在對面，沒有移動，等著你過去。
+
+近距離看，她比你想的還要小，路燈的光把她的頭髮打亮，黑色外套裡面是碎花洋裝。
+
+${ak(`……嚇到你了嗎。`)}
+
+${nr('她的聲音很輕，和訊息裡的語氣不一樣，帶著一點謹慎。')}
+
+${ak('我只是……放心不下。')}
+
+${nr('她說得很直接，沒有修飾。')}
+
+${ak(`如果你覺得很奇怪，我可以走。但是${P()}${sf()}……`)}
+
+${nr('她低下頭，捏著外套的袖口。')}
+
+${ak('……你讓我很放心不下。')}`,
+    choices:[
+      {txt:'「……妳以後不能這樣。說清楚一點。」設界線',next:'w1m_boun',a:0,o:5,w:-5},
+      {txt:'「……回去吧，天冷。」輕輕說',next:'w1m_soft',a:10,o:9},
+      {txt:'「妳要回家嗎？我送妳去搭車。」',next:'w1m_send',a:12,o:10},
+    ]});
+};
+SC.w1m_curtain=function(){
+  scene({day:6,loc:'家裡',mood:'ob',em:'🌑',
+    txt:`你拉上窗簾。隔了一分鐘，手機再度震動。
+
+${mg('愛子🎀：……拉上了♡','dm')}
+${mg('愛子🎀：那晚安。','dm')}
+${mg('愛子🎀：做個好夢。♡','dm')}
+
+${nr('三條訊息，你沒有回任何一條。')}
+${nr('但你很長一段時間都沒辦法專心工作。')}`,
+    choices:[{txt:'──進入第二週',next:'w2',a:0,o:9,w:3}]});
+};
+SC.w1m_dark=function(){
+  scene({day:6,loc:'家裡',mood:'yd',em:'🌑',
+    txt:`你關掉所有的燈，坐在黑暗裡，等了十分鐘。
+
+手機震動。
+
+${mg('愛子🎀：……燈關掉了','dm')}
+${mg('愛子🎀：睡了嗎','dm')}
+${mg('愛子🎀：我明天再傳♡','dm')}
+
+${nr('最後一則是二十分鐘後傳的。')}
+
+${mg('愛子🎀：晚安，睡個好覺。♡ ──我還在。','dd')}`,
+    choices:[{txt:'──進入第二週',next:'w2',a:-3,o:14,w:9}]});
+};
+SC.w1m_boun=function(){
+  scene({day:6,loc:'公寓門口',mood:'dk',em:'🌑',
+    txt:`你說了，她不能在你家外面等你，不能不說一聲就出現。
+
+她聽著，頭一直低著，指尖摩挲著外套的鈕釦。
+
+等你說完，她點頭。
+
+${ak('……好。')}
+
+她抬起頭，臉上的表情讓你說不出話──不是委屈，不是憤怒，而是某種平靜得像是早就準備好了的神情。
+
+${ak(`${P()}${sf()}……你說的規則，我記住了。♡`)}
+
+${nr('她轉身走了，腳步平穩。你回到家，坐了很久。你不確定她說的「記住了」，是真的接受，還是別的什麼意思。')}`,
+    choices:[{txt:'──進入第二週',next:'w2',a:0,o:5,w:-3}]});
+};
+SC.w1m_soft=function(){
+  scene({day:6,loc:'公寓門口',mood:'sw',em:'🌸',
+    txt:`她愣了一下，然後輕輕笑了。
+
+${ak('……天氣確實有點涼。')}
+
+${nr('她說著，把外套的領子往上拉了一點。')}
+
+${ak(`晚安，${P()}${sf()}。`)}
+
+${nr('她轉身走了，你站在門口看著她的背影消失在轉角。回到書桌前，你還是沒辦法專心。')}`,
+    choices:[{txt:'──進入第二週',next:'w2',a:8,o:9}]});
+};
+SC.w1m_send=function(){
+  scene({day:6,loc:'街道',mood:'sw',em:'🌸',
+    txt:`她愣了幾秒，然後點頭，說「謝謝」，聲音很輕。
+
+${nr('你們並排走向車站，都沒有說太多話，秋天的夜風把她的頭髮吹亂了，她用手理了一下，理得不整齊，然後別開眼睛裝沒事。')}
+
+在車站入口，她回頭：
+
+${ak(`……你今天，比我想的還要好♡`)}
+
+${nr('然後她進站了。回家的路上，你想著她說「比我想的還要好」，想著她原本的預期是什麼。')}`,
+    choices:[{txt:'──進入第二週',next:'w2',a:10,o:10}]});
+};
+
+/* ── 女性 Week 1 ── */
+SC.w1f=function(){
+  G.day=5;
+  render(banner(2,'第一週 ─ 朋友的名義')+`<div style="height:8px"></div>`);
+  setTimeout(()=>{
+  scene({day:5,loc:'咖啡廳',mood:'sw',em:'🌸',
+    txt:`${nr('進入第一週，愛子迅速地把你定義成「閨蜜」。')}
+${nr('她每天傳訊息，每天都想見面，理由永遠是「剛好在附近♡」。')}
+
+今天，她已經在你常去的咖啡廳「剛好」等著你了，叫了你平常的那杯咖啡。
+
+${ak(`${P()}${sf()}！這裡！♡`)}
+
+${nr('她朝你揮手，旁邊的位子已經把包包拿開留好了。你坐下，她立刻把手搭上你的手背，看你手機桌面。')}
+
+${ak('最近有沒有認識新朋友啊？')}
+
+${nr('她問得很輕鬆，但眼睛盯著你的臉，沒有放鬆。')}`,
+    choices:[
+      {txt:'「有，公司的新同事。」隨口說',next:'w1f_co',a:3,o:5,w:8},
+      {txt:'「沒有，平常不太認識新朋友。」',next:'w1f_no',a:5,o:9},
+      {txt:'「妳怎麼每次都剛好在這裡？」直接問',next:'w1f_q',a:0,o:6,w:8},
+    ]});
+  },100);
+};
+SC.w1f_co=function(){
+  scene({day:5,loc:'咖啡廳',mood:'ob',em:'🌸',
+    txt:`她的手從你手背移開，端起咖啡杯。
+
+${ak('新同事。男的還是女的？')}
+
+${nr('問得很快，語氣還是甜的，但眼神沉了一點。')}
+
+你說是男的。
+
+${ak('哦♡ 幾歲？可愛嗎？')}
+
+你說是個大叔，沒什麼特別。
+
+${nr('她的表情放鬆了一點，把咖啡喝了一口。')}
+
+${ak('那就好♡ ${P()}${sf()}是我的，不可以被搶走哦。')}
+
+${nr('她說「我的」說得很理所當然，讓你說不出話來。')}`,
+    choices:[
+      {txt:'笑著帶過，喝咖啡',next:'w2',a:5,o:10},
+      {txt:'「我不是誰的，我是我自己的。」輕輕說',next:'w1f_pb',a:-3,o:9,w:5},
+    ]});
+};
+SC.w1f_no=function(){
+  scene({day:5,loc:'咖啡廳',mood:'sw',em:'🌸',
+    txt:`${nr('她臉上的笑容擴大了，把手搭回你的手背。')}
+
+${ak('這樣才對♡ ${P()}${sf()}只要有我就夠了嘛。')}
+
+${nr('她說得很甜，指尖輕輕敲了一下你的手背。')}
+
+${ak('我也是，只要有你就夠了。')}
+
+${nr('她抬起頭，眼神直直地對上你，不笑，就這樣看著你，等你回應。')}`,
+    choices:[
+      {txt:'「……那我們要好好相處。」',next:'w2',a:10,o:13},
+      {txt:'「說得有點誇張耶。」輕輕迴避',next:'w1f_def',a:3,o:8},
+    ]});
+};
+SC.w1f_q=function(){
+  scene({day:5,loc:'咖啡廳',mood:'ob',em:'🌸',
+    txt:`${nr('她眨了眨眼，很自然地反問：')}
+
+${ak('咦？「剛好」不行嗎？♡')}
+
+${nr('你說說看她知不知道你的行程。她微微笑了，把手托著腮。')}
+
+${ak(`${P()}${sf()}你每週三下班後都來這裡，點的是香草拿鐵，坐靠窗第二排。`)}
+
+${nr('她一口氣說完，然後補了一句：')}
+
+${ak('我只是喜歡你啊，喜歡一個人就會記住她的事，不是嗎♡')}`,
+    choices:[
+      {txt:'「……妳什麼時候開始記這些的？」',next:'w1f_when',a:0,o:9,w:10},
+      {txt:'「……好吧。」不知道怎麼回應，喝咖啡',next:'w2',a:3,o:9},
+    ]});
+};
+SC.w1f_pb=function(){
+  scene({day:5,loc:'咖啡廳',mood:'dk',em:'🌑',
+    txt:`她沉默了一秒，然後笑了，但那個笑容沒有到眼睛。
+
+${ak('……是嗎。')}
+
+${nr('她把咖啡杯放下，手指繞著杯緣慢慢轉圈。')}
+
+${ak('那你喜歡的人，是誰的呢？')}
+
+${nr('她問得很輕，但你聽出那句話底下有什麼東西在收緊。')}`,
+    choices:[
+      {txt:'「是自己的。」直接回答',next:'w2',a:0,o:6,w:5},
+      {txt:'「沒有，我說著玩的。」軟化',next:'w2',a:5,o:9},
+    ]});
+};
+SC.w1f_def=function(){
+  scene({day:5,loc:'咖啡廳',mood:'dk',em:'🌑',
+    txt:`${nr('她沒有笑，只是把吸管在杯子裡攪了一下，然後抬起頭。')}
+
+${ak('……你不喜歡我說這種話嗎。')}
+
+${nr('你說沒有，只是覺得有點誇張。')}
+
+${ak('誇張……')}
+
+${nr('她重複了這個詞，像是在研究它。然後她雙手交叉在桌上，很認真地說：')}
+
+${ak(`${P()}${sf()}，我說的是真的。♡ 你是我最重要的人。`)}
+
+${nr('她的眼神沒有搖擺，讓你沒辦法只是笑著帶過去。')}`,
+    choices:[{txt:'──沉默，繼續喝咖啡',next:'w2',a:5,o:11}]});
+};
+SC.w1f_when=function(){
+  scene({day:5,loc:'咖啡廳',mood:'ob',em:'🌑',
+    txt:`她想了一下，很認真地回答：
+
+${ak('從你告訴我名字那天開始。')}
+
+${nr('她說完，把吸管拿起來，喝了一口飲料。')}
+
+${ak('喜歡一個人，就想知道她喜歡什麼、去哪裡、害怕什麼。這樣才能好好保護她嘛♡')}
+
+${nr('她說「保護」的時候，語氣很平靜，讓你說不清楚那是溫柔還是別的什麼。')}`,
+    choices:[{txt:'──繼續',next:'w2',a:3,o:11}]});
+};
+
+/* ════════════════════════════════════════
+   CH3: 第二週
+════════════════════════════════════════ */
+SC.w2=function(){
+  G.day=12;
+  render(banner(3,'第二週 ─ 她的病嬌本色')+`<div style="height:8px"></div>`);
+  setTimeout(()=>{
+  scene({day:12,loc:'公司附近・中午',mood:'ob',em:'🌸',
+    txt:`${nr('第二週，你開始注意到一些事情。')}
+
+你公司旁邊的花店老闆：「你那個女朋友每次你下班前都來張望一下。」
+你的同事：「有個女生打電話來，說是你家人，問你幾點下班。」
+你的手機備忘錄：多了幾則你完全沒有印象建立的紀錄。
+
+${mg(`「${P()}${sf()}今天穿深藍色。喜歡♡」`,'sy')}
+${mg(`「今天距離最近了，頭髮聞起來是柑橘香♡」`,'sy')}
+
+${nr('今天中午，你在公司附近的定食店剛坐下，然後你看到她。')}
+
+愛子，坐在角落，點了跟你一樣的套餐，正在看著你。
+
+她看到你發現她，臉上立刻綻放笑容，毫無羞愧地朝你揮手。
+
+${ak(`哇！${P()}${sf()}也來這裡吃飯！好巧♡`)}`,
+    choices:[
+      {txt:'「妳在跟蹤我嗎。」直接問她',next:'w2_acc',a:-3,o:5,w:12},
+      {txt:'「……要一起坐嗎？」',next:'w2_sit',a:8,o:13},
+      {txt:'假裝沒看見她，找其他位子坐',next:'w2_ign',a:-5,o:16,w:5},
+    ]});
+  },100);
+};
+SC.w2_acc=function(){
+  scene({day:12,loc:'定食店',mood:'yd',em:'🌑',
+    txt:`她的笑容沒有掉，但眼神變了，甜膩後面有什麼東西冷了下來。
+
+${ak('……跟蹤♡')}
+
+${nr('她重複了這個詞，像在確認它的重量。')}
+
+${ak('這個詞有點難聽耶。')}
+
+她把筷子放下，雙手交叉在桌上，身體微微前傾，聲音很低。
+
+${ak(`我只是想跟${P()}${sf()}待在一起。這樣是不對的嗎♡`)}
+
+${nr('她說得很柔，但視線釘在你臉上，沒有迴避，沒有羞愧，等你回答。')}`,
+    choices:[
+      {txt:'「……是不對的。妳需要停止這樣做。」',next:'w2_firm',a:-8,o:0,w:-8,flag:'set_boundary'},
+      {txt:'被她的眼神壓住，說不出話',next:'w2_sit',a:3,o:9},
+    ]});
+};
+SC.w2_sit=function(){
+  scene({day:12,loc:'定食店',mood:'sw',em:'🌸',
+    txt:`她立刻拿起餐盤，坐到你對面，裙子在椅子上鋪開。
+
+${ak('我就知道你不會趕我走♡')}
+
+${nr('她說得很自然，好像這是理所當然的結果。')}
+${nr('你們吃飯，她說話，說昨天看到一家新的可麗餅店，說她夢到你了。')}
+
+${ak('我夢到你換了新工作，在一個我不認識的地方。')}
+
+${nr('她說得很輕，但筷子在餐盤上停了一下。')}
+
+${ak('我醒來以後，確認你還在原來的公司，才放心♡')}
+
+${nr('「確認」。這個詞讓你想起了那通打給同事的電話。')}`,
+    choices:[
+      {txt:'「那是夢，不需要確認這種事。」提醒她',next:'w2_remind',a:0,o:3,w:-3},
+      {txt:'「那是夢啦。」笑著帶過',next:'w3',a:5,o:9},
+    ]});
+};
+SC.w2_ign=function(){
+  scene({day:12,loc:'定食店',mood:'ob',em:'🌑',
+    txt:`${nr('你找了另一個位子坐下，背對著她。')}
+${nr('三分鐘後，有人在你旁邊坐下。你抬起頭，是她。她換了位子，笑著。')}
+
+${ak('你找的位子這裡有陽光♡ 好舒服。')}
+
+${nr('她說得理所當然，好像完全沒有意識到你在迴避她。也可能意識到了，但她不在乎。')}`,
+    choices:[
+      {txt:'「愛子，我們需要談談。」低聲說',next:'w2_acc',a:-3,o:5,w:8},
+      {txt:'算了，接受她坐下來',next:'w2_sit',a:3,o:11},
+    ]});
+};
+SC.w2_firm=function(){
+  scene({day:12,loc:'定食店',mood:'yd',em:'🌑',
+    txt:`${nr('你說完，空氣靜了很長一段時間。')}
+
+${nr('她低下頭，手指在桌面上慢慢畫圈。然後她抬起臉，眼睛是紅的，但她沒有哭，表情反而很平靜。')}
+
+${ak('……你說的對。')}
+
+${nr('她把餐盤推開，站起來，整理裙子。')}
+
+${ak(`${P()}${sf()}，你說的我都記住了。♡`)}
+
+${nr('她走了。你告訴自己這樣很好。')}
+${nr('但是當晚，她傳了一則訊息：')}
+
+${mg(`愛子🎀：我想通了，是我不對。所以我做了一件事，我想讓你知道♡`,'dd')}
+${mg(`愛子🎀：我把你公司所有同事的Instagram都追蹤了，這樣如果你有事我就能知道♡`,'dd')}
+
+${nr('你盯著那則訊息，長達十分鐘。')}`,
+    choices:[
+      {txt:'「愛子，取消追蹤。現在。」',next:'w2_firm2',a:-5,o:5,w:5},
+      {txt:'把手機放下，想了很久',next:'w3',a:0,o:9,w:8},
+    ]});
+};
+SC.w2_firm2=function(){
+  scene({day:12,loc:'手機對話',mood:'yd',em:'🌑',
+    txt:`${mg('愛子🎀：……','dm')}
+${mg('愛子🎀：但如果我取消了，我要怎麼確認你安全♡','dm')}
+${mg('愛子🎀：這樣我會很不安','dm')}
+${mg('愛子🎀：我不安的時候會做很多事情的','dm')}
+
+${nr('「很多事情」。你不想知道是什麼事情。')}
+
+${mg('愛子🎀：還是你讓我安心就好了♡','dd')}`,
+    choices:[
+      {txt:'「取消，不然我要報警了。」',next:'w2_police',a:-10,o:3,w:5,flag:'threatened_police'},
+      {txt:'「……妳現在還好嗎？」把問題轉回她身上',next:'w2_chk',a:5,o:5,flag:'showed_concern'},
+    ]});
+};
+SC.w2_police=function(){
+  scene({day:12,loc:'手機對話',mood:'yd',em:'🌑',
+    txt:`長達五分鐘的沉默。
+
+${mg('愛子🎀：……取消了♡','dm')}
+
+${nr('然後沒有任何後續訊息，直到隔天早上。')}
+${nr('你的Instagram有了一個新的陌生追蹤者，大頭貼是空的，沒有貼文，沒有名字。')}
+
+${mg('愛子🎀：早安♡','dm')}
+
+${nr('她傳了早安，什麼都沒提。')}`,
+    choices:[{txt:'──進入第三週',next:'w3',a:-5,o:6,w:5}]});
+};
+SC.w2_chk=function(){
+  scene({day:12,loc:'手機對話',mood:'dk',em:'🌑',
+    txt:`你問她還好嗎。長達兩分鐘的停頓。
+
+${mg('愛子🎀：……你問了','dm')}
+${mg('愛子🎀：腦子有點吵','dm')}
+${mg('愛子🎀：但你問了所以好一點♡','dm')}
+${mg('愛子🎀：謝謝你問。♡','dm')}`,
+    choices:[{txt:'──進入第三週',next:'w3',a:8,o:5,flag:'check_1'}]});
+};
+SC.w2_remind=function(){
+  scene({day:12,loc:'定食店',mood:'nm',em:'🎀',
+    txt:`她點點頭，但沒有說「你說得對」，只是把話題換掉。
+
+${ak('你今天下班後有沒有要去哪裡？♡')}
+
+你說不確定。
+
+${ak('那我等你♡')}
+
+${nr('她說得很輕，但「等你」和「確認你安全」的邏輯是一樣的，你心裡清楚。')}`,
+    choices:[{txt:'──進入第三週',next:'w3',a:3,o:9}]});
+};
+
+/* ════════════════════════════════════════
+   CH4: 第三週 ─ 情敵出現
+════════════════════════════════════════ */
+SC.w3=function(){
+  G.day=18;
+  render(banner(4,'第三週 ─ 她的雙面性格')+`<div style="height:8px"></div>`);
+  setTimeout(()=>{
+  if(G.gender==='male'){
+    scene({day:18,loc:'公司門口・下班後',mood:'nm',em:'🎀',
+      txt:`${nr('第三週，你的同事田中從另一個部門借調過來，工作上需要和你合作。')}
+${nr('她很健談，午餐的時候加入你們的桌。')}
+
+下班後，你走出公司，愛子在門口等你。
+
+她看了你旁邊的田中一眼。
+
+就一眼，但你感覺到了什麼東西在她臉上迅速地通過。
+
+${ak(`……${P()}${sf()}，一起回去吧。♡`)}
+
+${nr('她完全無視了田中，把注意力全部放在你身上。')}`,
+      choices:[
+        {txt:'和田中打招呼介紹愛子',next:'w3m_int',a:3,o:5},
+        {txt:'和愛子一起走，讓田中自己回去',next:'w3m_leave',a:8,o:13},
+        {txt:'「田中，我們一起吃個晚餐？」邀了田中',next:'w3m_rival',a:-5,o:22,w:5},
+      ]});
+  } else {
+    scene({day:18,loc:'手機對話',mood:'ob',em:'🌑',
+      txt:`${nr('第三週，你在公司認識了一個新的女同事，你們聊得很開心，加了LINE。')}
+${nr('那天下班，你在手機裡提到了這件事。')}
+
+${mg('愛子🎀：是誰','dd')}
+${mg('愛子🎀：妳在公司認識的嗎','dd')}
+${mg('愛子🎀：她漂亮嗎','dd')}
+${mg('愛子🎀：……比我漂亮嗎','dd')}
+
+${nr('她傳得很快，一則接一則，最後一則讓你停了一下。')}`,
+      choices:[
+        {txt:'「她很普通，不要多想。」安撫愛子',next:'w3f_com',a:5,o:9},
+        {txt:'「妳為什麼要比這個？我有很多朋友。」',next:'w3f_pb',a:-5,o:11,w:8},
+        {txt:'不回那幾則，過了一小時才說「有什麼事嗎」',next:'w3f_del',a:-3,o:16,w:5},
+      ]});
+  }
+  },100);
+};
+
+SC.w3m_int=function(){
+  scene({day:18,loc:'公司門口',mood:'sw',em:'🌸',
+    txt:`你把她們介紹了一下。田中點頭：「你朋友啊，你好。」
+
+愛子笑了，甜甜的：${ak('你好♡')}
+
+${nr('然後田中說她要趕車先走了，轉身離去。')}
+${nr('她走掉之後，愛子把手插進你的手臂，貼得很近，比平常的距離短了一截。')}
+
+${ak('她叫什麼名字？')}
+
+你說田中。
+
+${ak('她跟你很熟嗎♡')}
+
+${nr('她問得很輕，但手臂扣得很緊。')}`,
+    choices:[
+      {txt:'「工作上認識的，沒什麼特別。」',next:'w4',a:5,o:9},
+      {txt:'「她人不錯，我們相處得還好。」',next:'w3m_riv2',a:0,o:16,w:5},
+    ]});
+};
+SC.w3m_leave=function(){
+  scene({day:18,loc:'街道',mood:'sw',em:'🌸',
+    txt:`你跟愛子一起走了。
+
+她把手臂靠上你，說話，說今天買了新的蕾絲髮箍，說最近有一家新的可麗餅店她很想去。
+
+但你注意到，她說話的時候偶爾會回頭，確認田中是否真的走遠了。
+
+${ak(`${P()}${sf()}……`)}
+
+她突然叫了你，聲音比剛才低一點。
+
+${ak('你今天工作有沒有和女生接觸？♡')}
+
+${nr('她問得很自然，像問天氣。')}`,
+    choices:[
+      {txt:'「……妳這個問題有點奇怪。」',next:'w3m_odd',a:-3,o:9,w:5},
+      {txt:'「有，但都是工作，沒什麼。」',next:'w4',a:5,o:9},
+    ]});
+};
+SC.w3m_rival=function(){
+  scene({day:18,loc:'公司門口',mood:'yd',em:'🌑',
+    txt:`${nr('你邀了田中。田中說好，你們商量去哪裡。')}
+${nr('全程愛子站在旁邊，沒有說話，臉上的笑容一直掛著，像是貼在那裡的。')}
+
+田中先去停車，你轉頭看愛子。
+
+她的眼神讓你後背一涼──不是哭，不是憤怒，是一種很平靜、很冷的東西，像在計算什麼。
+
+${ak(`……${P()}${sf()}。♡`)}
+
+她的聲音很甜，但這個甜讓你說不出話來。
+
+${ak('那個田中……她今天會很倒楣的♡')}
+
+${nr('她說完，轉身走了，像什麼都沒說過。')}
+${nr('隔天，田中跟你說她昨晚收到一封奇怪的匿名郵件，裡面有她家的地址。')}`,
+    choices:[
+      {txt:'立刻傳訊息給愛子：「那封信是妳發的嗎」',next:'w3m_conf',a:-8,o:5,w:12,flag:'rival'},
+      {txt:'暫時什麼都不做，先觀察',next:'w4',a:-3,o:11,w:8,flag:'rival'},
+    ]});
+};
+SC.w3m_conf=function(){
+  scene({day:19,loc:'手機對話',mood:'yd',em:'🌑',
+    txt:`${mg('愛子🎀：哪封信♡','dm')}
+${mg('愛子🎀：我不知道你在說什麼','dm')}
+${mg('愛子🎀：但那個田中你以後不要跟她太熟♡','dm')}
+${mg('愛子🎀：她不適合你','dm')}
+${mg('愛子🎀：我知道什麼對你最好♡','dd')}`,
+    choices:[
+      {txt:'「如果是妳做的，這是犯法的。」嚴正告訴她',next:'w4',a:-5,o:3,w:5},
+      {txt:'「……我需要冷靜一下。」暫時不回',next:'w4',a:-3,o:9,w:5},
+    ]});
+};
+SC.w3m_odd=function(){
+  scene({day:18,loc:'街道',mood:'dk',em:'🌑',
+    txt:`她抬起頭，眼神直直地看著你。
+
+${ak('奇怪嗎♡')}
+
+${ak('我只是想知道，在你的生活裡，有沒有人是我不知道的。')}
+
+${nr('她說得很輕，但「想知道」有它自己的重量。')}`,
+    choices:[
+      {txt:'「……有。但那些都是正常的社交。」',next:'w4',a:3,o:9},
+      {txt:'「愛子，妳不能要求我的生活透明化。」',next:'w4',a:-5,o:5,w:5},
+    ]});
+};
+SC.w3m_riv2=function(){
+  scene({day:18,loc:'街道',mood:'ob',em:'🌑',
+    txt:`她沉默了一步。然後她把手臂扣得更緊，把頭靠上你的肩膀。
+
+${ak('那你要記得，我比任何人都更了解你♡')}
+
+${nr('她說得很溫柔，但那個「記得」讓你心裡有一個什麼東西不太對勁。')}`,
+    choices:[{txt:'──進入第四週',next:'w4',a:5,o:13}]});
+};
+SC.w3f_com=function(){
+  scene({day:18,loc:'手機對話',mood:'sw',em:'🌸',
+    txt:`${mg('愛子🎀：……她很普通嗎♡','dm')}
+${mg('愛子🎀：真的嗎','dm')}
+${mg('愛子🎀：你沒有因為認識她所以比較喜歡她了嗎','dm')}
+
+你說沒有。
+
+${mg('愛子🎀：好♡','dm')}
+${mg('愛子🎀：那我相信你','dm')}
+${mg('愛子🎀：但如果你騙我……','dd')}
+${mg('愛子🎀：算了♡ 晚安。','dm')}`,
+    choices:[{txt:'──進入第四週',next:'w4',a:5,o:11}]});
+};
+SC.w3f_pb=function(){
+  scene({day:18,loc:'手機對話',mood:'yd',em:'🌑',
+    txt:`長達三分鐘的已讀不回。然後：
+
+${mg('愛子🎀：「我有很多朋友」','dd')}
+${mg('愛子🎀：……你說的是真的嗎♡','dd')}
+${mg('愛子🎀：那那些朋友，都知道你的地址嗎','dd')}
+${mg('愛子🎀：都知道你幾點睡覺嗎♡','dd')}
+${mg('愛子🎀：都像我這樣想著你嗎','dd')}
+
+${nr('訊息停在那裡。你沒辦法回答。')}`,
+    choices:[
+      {txt:'「……愛子，妳現在還好嗎？」',next:'w2_chk',a:5,o:5,flag:'showed_concern'},
+      {txt:'「妳說的那些很奇怪。」直接說',next:'w4',a:-8,o:5,w:8},
+    ]});
+};
+SC.w3f_del=function(){
+  scene({day:18,loc:'手機對話',mood:'yd',em:'🌑',
+    txt:`${nr('你一個小時後才回。')}
+
+${mg('愛子🎀：……你在哪裡','dd')}
+${mg('愛子🎀：我傳了很多訊息你沒有回','dd')}
+${mg('愛子🎀：我去了你家附近，燈沒亮','dd')}
+${mg('愛子🎀：${P()}${sf()}你在哪','dd')}
+
+${nr('最後一則是二十分鐘前。她在你家附近徘徊。')}`,
+    choices:[
+      {txt:'「在外面，快回去了。」趕快回覆',next:'w4',a:3,o:16,w:5},
+      {txt:'打電話給她',next:'w3f_call',a:8,o:13},
+    ]});
+};
+SC.w3f_call=function(){
+  scene({day:18,loc:'手機通話',mood:'ob',em:'🌑',
+    txt:`電話接通，三秒的沉默。然後她說話了，聲音比平常輕。
+
+${ak('……你回來了嗎♡')}
+
+你說快了。
+
+${ak('好。')}
+
+${nr('沉默了一會兒，你聽到她輕輕吐了一口氣。')}
+
+${ak('我知道我不應該去你家附近。')}
+${ak('但是我一直想到你，然後就……去了。')}
+
+${nr('她說得很安靜，不像在解釋，更像在陳述一個她自己也無法控制的事實。')}`,
+    choices:[{txt:'──進入第四週',next:'w4',a:10,o:11}]});
+};
+
+/* ════════════════════════════════════════
+   CH5: 第四週 ─ 深夜
+════════════════════════════════════════ */
+SC.w4=function(){
+  G.day=25;
+  render(banner(5,'第四週 ─ 深夜の愛子')+`<div style="height:8px"></div>`);
+  setTimeout(()=>{
+  scene({day:25,loc:'深夜・手機',mood:'ob',em:'🌑',
+    txt:`${nr('凌晨兩點十七分。')}
+
+${mg('愛子🎀：你睡了嗎','dd')}
+${mg('愛子🎀：沒事','dd')}
+${mg('愛子🎀：你睡吧','dd')}
+
+${nr('你剛要放下手機，又一則：')}
+
+${mg('愛子🎀：我很不好♡','dd')}
+
+${nr('那個「♡」讓這句話讀起來很奇怪。')}`,
+    choices:[
+      {txt:'「我在。怎麼了？」立刻回',next:'w4_res',a:10,o:9,flag:'night_call'},
+      {txt:'打電話給她',next:'w4_call',a:12,o:11,flag:'night_call'},
+      {txt:'放下手機，告訴自己這是操控',next:'w4_ign',a:-5,o:16,w:5},
+    ]});
+  },100);
+};
+SC.w4_res=function(){
+  scene({day:25,loc:'深夜・手機對話',mood:'dk',em:'🌑',
+    txt:`${mg('愛子🎀：……','dm')}
+${mg('愛子🎀：你真的在♡','dm')}
+${mg('愛子🎀：腦子很吵','dm')}
+${mg('愛子🎀：有時候我會想，如果我消失了，${P()}${sf()}會不會難過','dm')}
+
+${mg('愛子🎀：不知道♡','dm')}
+${mg('愛子🎀：只是想讓你知道你對我很重要','dm')}
+${mg('愛子🎀：如果你不在了，我會做很多很多事情♡','dd')}
+
+${nr('你盯著「很多很多事情」，深夜的窗外有車聲。')}`,
+    choices:[
+      {txt:'「妳現在安全嗎？」認真問她',next:'w4_safe',a:8,o:5,flag:'showed_concern'},
+      {txt:'「……我在。妳說吧，我聽。」',next:'w4_listen',a:12,o:9,flag:'listened'},
+    ]});
+};
+SC.w4_call=function(){
+  scene({day:25,loc:'深夜・電話',mood:'dk',em:'🌑',
+    txt:`電話接通，沉默了兩秒。然後她笑了，很輕：
+
+${ak('你打來了♡')}
+
+你說她的訊息讓你擔心。長長的停頓，你聽到她的呼吸聲。
+
+${ak('……你擔心我。')}
+
+${nr('她重複了一次，語氣是你很難形容的東西，不是喜悅，而是某種更沉的東西。')}
+
+${ak('沒有人擔心過我♡')}
+
+${ak('你是第一個打來的。')}`,
+    choices:[
+      {txt:'「妳現在在哪裡？」確認她的狀況',next:'w4_safe',a:8,o:9,flag:'night_call'},
+      {txt:'「你說妳很不好，是怎麼了？」',next:'w4_listen',a:12,o:9,flag:'listened'},
+    ]});
+};
+SC.w4_ign=function(){
+  scene({day:26,loc:'隔天早上',mood:'yd',em:'🌑',
+    txt:`${nr('你放下手機，告訴自己不要被她操控。你睡了。')}
+${nr('隔天早上，你打開手機，看到她凌晨的最後一則訊息：')}
+
+${mg('愛子🎀：晚安♡ 做個好夢。','dd')}
+${mg('愛子🎀：我今晚很好♡','dd')}
+${mg('愛子🎀：別擔心。','dd')}
+
+${nr('然後早上七點，她傳來一張照片。')}
+${nr('是你睡著的樣子，從外面往窗戶拍進來的角度。')}
+
+${mg('愛子🎀：你睡得很好看♡ 我守了你一整晚。','dd')}`,
+    choices:[
+      {txt:'立刻打電話給她',next:'w4_call',a:0,o:11,w:12},
+      {txt:'思考是否需要報警',next:'end_police',a:-8,o:5,w:15},
+    ]});
+};
+SC.w4_safe=function(){
+  scene({day:25,loc:'深夜・手機對話',mood:'dk',em:'🌑',
+    txt:`你問她現在安不安全。長達兩分鐘的停頓。
+
+${mg('愛子🎀：……你問了♡','dm')}
+${mg('愛子🎀：安全。','dm')}
+${mg('愛子🎀：只是腦子裡有很多不好的聲音','dm')}
+${mg('愛子🎀：但你問了，聲音小了一點♡','dm')}
+
+${nr('她傳了一個很小的心型，不是她平常那種誇張的「♡♡♡」，只是一個。')}`,
+    choices:[
+      {txt:'「如果聲音又變大，打給我。」',next:'w4_prom',a:12,o:9,flag:'made_promise'},
+      {txt:'「妳有沒有考慮過去諮商？」',next:'w4_ther',a:5,o:3,flag:'suggested_help'},
+    ]});
+};
+SC.w4_listen=function(){
+  scene({day:25,loc:'深夜・手機對話',mood:'dk',em:'🌑',
+    txt:`${mg('愛子🎀：……你要聽♡','dm')}
+${mg('愛子🎀：我以前很努力讓自己看起來很快樂','dm')}
+${mg('愛子🎀：因為如果不快樂，大家都會離開','dm')}
+${mg('愛子🎀：但你……','dm')}
+${mg('愛子🎀：你好像不管我是什麼樣子都不走♡','dm')}
+${mg('愛子🎀：這樣讓我很害怕','dm')}
+
+你打字：「為什麼害怕？」
+
+${mg('愛子🎀：因為……如果你也走了♡','dd')}
+${mg('愛子🎀：我不知道我會做什麼','dd')}`,
+    choices:[
+      {txt:'「我不走。但妳也要照顧好自己。」',next:'w4_prom',a:12,o:9},
+      {txt:'「……妳現在安全嗎？」先確認',next:'w4_safe',a:8,o:5,flag:'showed_concern'},
+    ]});
+};
+SC.w4_prom=function(){
+  scene({day:25,loc:'深夜・手機對話',mood:'sw',em:'🌸',
+    txt:`${mg('愛子🎀：……','dm')}
+${mg('愛子🎀：好♡','dm')}
+${mg('愛子🎀：我記住了','dm')}
+${mg('愛子🎀：謝謝你今晚陪我','dm')}
+${mg('愛子🎀：晚安。${P()}${sf()}♡','dm')}
+
+${nr('這次沒有過分的符號，就是普通的晚安。')}
+${nr('你放下手機，窗外城市的聲音遠遠的。')}
+${nr('你第一次覺得，你真的看見了她的一部分。')}`,
+    choices:[{txt:'──進入第五週',next:'w5',a:10,o:5}]});
+};
+SC.w4_ther=function(){
+  scene({day:25,loc:'深夜・手機對話',mood:'nm',em:'🎀',
+    txt:`${mg('愛子🎀：……諮商♡','dm')}
+${mg('愛子🎀：我去過。','dm')}
+${mg('愛子🎀：說我「焦慮依附型」','dm')}
+${mg('愛子🎀：我說謝謝，然後就沒去了♡','dm')}
+${mg('愛子🎀：……如果你說可以，我可以考慮♡','dm')}
+${mg('愛子🎀：但你要陪我去','dm')}`,
+    choices:[
+      {txt:'「好，可以的話我陪你去。」',next:'w4_prom',a:12,o:5,flag:'promised_therapy'},
+      {txt:'「這個妳自己決定比較好。」',next:'w4_prom',a:5,o:3},
+    ]});
+};
+
+/* ════════════════════════════════════════
+   CH6: 第五週
+════════════════════════════════════════ */
+SC.w5=function(){
+  G.day=32;
+  render(banner(6,'第五週 ─ 那個問題')+`<div style="height:8px"></div>`);
+  setTimeout(()=>{
+  scene({day:32,loc:'公園・傍晚',mood:'sw',em:'🌸',
+    txt:`${nr('第五週的某個傍晚，你們在公園裡。')}
+${nr('愛子靠著噴水池邊緣，背對夕陽，手指泡在水裡。')}
+
+她今天安靜很多，沒有問你去哪裡、遇到誰，只是坐在那裡，像個普通的女孩。
+
+偶爾她回頭看你，眼神裡有什麼東西很複雜。
+
+${ak(`……${P()}。`)}
+
+她叫了你，連後綴都去掉了。
+
+${ak('如果有一天，你遇到了比我更好的人……')}
+
+${nr('她停頓，撥了一下水面。')}
+
+${ak('你會怎麼辦♡')}`,
+    choices:[
+      {txt:'「不會有這種事。」直接回答',next:'w5_d',a:8,o:11},
+      {txt:'「……妳為什麼這樣問？」反問她',next:'w5_w',a:5,o:5},
+      {txt:'沉默地坐到她旁邊',next:'w5_s',a:10,o:9},
+    ]});
+  },100);
+};
+SC.w5_d=function(){
+  scene({day:32,loc:'公園',mood:'sw',em:'🌸',
+    txt:`她的手停在水面上，沉默了兩秒。然後她笑了，是那種很小、很真實的笑。
+
+${ak('……你說的很篤定♡')}
+
+${ak('那如果我遇到了比你更好的人呢？')}
+
+${nr('她側過臉，眼尾挑起，帶著一絲你看不懂的意思。')}`,
+    choices:[
+      {txt:'「那妳就去追求幸福。」',next:'end_gentle',a:3,o:-3},
+      {txt:'「妳不會的。」',next:'conf',a:8,o:13},
+    ]});
+};
+SC.w5_w=function(){
+  scene({day:32,loc:'公園',mood:'dk',em:'🌑',
+    txt:`她把手從水裡抽出來，用裙子把水分擦乾。
+
+${ak('因為……有時候我覺得我給你太多麻煩了。')}
+
+${nr('她說得很平靜，讓那句話反而更沉重。')}
+
+${ak('但如果你說要走，我不知道我能不能讓你走♡')}
+
+${nr('她補了一個「♡」，但語氣是認真的。')}`,
+    choices:[
+      {txt:'「我不打算走。但妳要跟我說，而不是跟蹤。」',next:'conf',a:5,o:-3,w:-3},
+      {txt:'「……妳說的「不能讓你走」是什麼意思？」',next:'conf',a:3,o:6,w:5},
+    ]});
+};
+SC.w5_s=function(){
+  scene({day:32,loc:'公園',mood:'sw',em:'🌸',
+    txt:`你坐到她旁邊，兩個人都沉默著，看著噴水池。
+
+夕陽把水面染成橙色，她的頭髮在光裡很亮。
+
+然後她把頭靠上你的肩膀，很輕，像是在測試你會不會動。
+
+你沒有動。
+
+${ak('……謝謝你。')}
+
+${nr('她說得很輕，沒有心型，沒有後綴。')}`,
+    choices:[{txt:'──繼續往前',next:'conf',a:12,o:11}]});
+};
+
+/* ── CH7: 告白 ── */
+SC.conf=function(){
+  G.day=40;
+  render(banner(7,'告白 ─ 真實的她')+`<div style="height:8px"></div>`);
+  setTimeout(()=>{
+  scene({day:40,loc:'老茶館・某個下午',mood:'sw',em:'💮',
+    txt:`${nr('她帶你去了一間老茶館，說是她的「秘密基地」。')}
+${nr('木頭牆壁，風鈴聲，老闆娘點頭招呼「小姐又來了」。')}
+
+她在角落坐下，兩手捧著茶杯。
+
+那個平常甜美愛子的外殼，好像在這裡暫時透明了，讓你看到底下的那個她。
+
+${ak(`${P()}。`)}
+
+${nr('她叫了你的名字，沒有後綴，沒有心型。')}
+
+${ak('我喜歡你。')}
+
+${nr('她說得很平，不是告白的語氣，更像是一個很久了的事實，現在說出口而已。')}
+
+${ak('不是因為你幫了我，不是因為你沒有走。是你這個人。')}
+${ak('雖然……我知道我讓你怕過。')}`,
+    choices:[
+      {txt:'「我也喜歡妳。」',next:'end_true',a:20,o:5},
+      {txt:'「我知道妳喜歡我。我也想了很久……」',next:'end_cond',a:15,o:-3},
+      {txt:'「愛子，我沒辦法給妳一段健康的關係……」',next:'end_gentle',a:3,o:-8},
+    ]});
+  },100);
+};
+
+/* ════════════════════════════════════════
+   ENDINGS
+════════════════════════════════════════ */
+SC.end_true=function(){
+  render(banner('TRUE END','束縛中的愛')+`<div style="height:8px"></div>`);
+  setTimeout(()=>ending('tr','True End ─ 束縛中的愛',
+`她愣了整整五秒。
+
+然後她笑了，是那種很小、很真實的笑，不是表演，不是甜美，只是她。
+
+她的手從茶杯上移開，放到桌面，離你很近，沒有伸過來，只是放在那裡。
+
+「……我不會讓你消失的。」她說。「所以你也不可以讓我消失。」
+
+你說好。
+
+────
+
+那之後，她依然每天傳早安，依然會出現在你意想不到的地方，依然把你的一切細節記得比你自己還清楚。
+
+但你開始了解，這是她唯一知道的愛的語言。
+
+有一天，你們在那間定食店，她突然放下筷子，看著你說：
+
+「我今天在你公司外面等你，看到一個女生和你說話了很久。」
+
+你說那是客戶。
+
+她點頭。「好。」
+
+然後繼續吃飯，好像什麼都沒有發生過。
+
+但你注意到，她今天的海苔飯糰，擺在你的前面，不是她自己面前。
+
+「最好的留給你。♡」
+
+──就這樣，一直走下去。`,
+    '走過了所有風浪，你看見了她，她也看見了你。'),100);
+};
+
+SC.end_cond=function(){
+  render(banner('GOOD END','帶著條件的愛')+`<div style="height:8px"></div>`);
+  setTimeout(()=>ending('gd','Good End ─ 帶著條件的愛',
+`她靜靜聽你說完。
+
+你說，你喜歡她，但你需要你們之間有一些規則：不能不說一聲就出現，不能監控你的生活，有什麼不安直接告訴你，而不是用行動表達。
+
+她沒有立刻回答，只是看著茶杯。
+
+「……你說的，有幾條我做不到。」
+
+她很誠實。
+
+「但我可以試試看。」
+
+不是「一定做到」，是「試試看」。
+
+那句話讓你第一次覺得，她真的在努力說真話。
+
+────
+
+之後她還是偶爾踩線，你提醒她，她別開臉說「知道了」，沉默十分鐘，再回來。
+
+某天她給你看諮商師的筆記截圖，上面有一行被她用粉色螢光筆畫線的字：
+「你值得被人以健康的方式愛。」
+
+她在截圖下面加了一行：「我在學♡」
+
+──不完美，但在前進。`,
+    '誠實的開始。也許是最難走，但最值得的路。'),100);
+};
+
+SC.end_gentle=function(){
+  render(banner('END','溫柔的分離')+`<div style="height:8px"></div>`);
+  setTimeout(()=>ending('bd','Ending B ─ 溫柔的分離',
+`你告訴她，她值得一段更健康的關係。
+
+說她值得一個可以回應她、而不是被她嚇到的人。
+
+你說得很認真，沒有躲避她的眼神。
+
+她聽完，沉默了很長一段時間。
+
+「……你是第一個說我值得的人。」
+
+她站起來，整理了裙子，在走之前說：
+
+「那我去找找看。♡」
+
+────
+
+三個月後，你在街上看到她，她和一個陌生人並排走著，說著什麼，她笑了，不是表演的那種。
+
+你沒有叫她。
+
+你繼續走，夾克領口被秋風掀起一角。
+
+──有些分開，是因為真的在乎。`,
+    '你讓她知道她值得被好好對待。'),100);
+};
+
+SC.end_police=function(){
+  render(banner('END','法律的距離')+`<div style="height:8px"></div>`);
+  setTimeout(()=>ending('bd','Ending D ─ 法律的距離',
+`你把所有的紀錄整理下來：訊息截圖、那張從外面拍的照片、同事被發的匿名信。
+
+你去了警察局。
+
+那個過程很長，也很難受。
+
+你一邊填表格，一邊想著她在便利商店外踩空的樣子，想著她說「謝謝你救了我」，想著她深夜說「腦子很吵」。
+
+你不確定你有沒有恨她。
+
+────
+
+程序走到一半的時候，她主動聯絡了一間諮商機構。
+
+你沒有打電話確認。
+
+但你的手機再也沒有收到從未知號碼打來的電話。信箱裡再也沒有沒有寄件人的信。
+
+某天你路過那間便利商店，習慣性地往台階看了一眼。
+
+空的。
+
+你買了罐咖啡，繼續走。`,
+    '每個人都需要為自己的安全負責。那也是一種勇氣。'),100);
+};
+
+/* boot */
+mkPetals();showTitle();
+</script>
+</body>
+</html>
